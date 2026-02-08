@@ -102,6 +102,14 @@ export class OpenRouterChatLanguageModel implements LanguageModelV3 {
     tools,
     toolChoice,
   }: LanguageModelV3CallOptions) {
+    // Gemini 3 models with tools don't support reasoning.effort parameter
+    // https://ai.google.dev/gemini-api/docs/thought-signatures
+    const isGemini3 =
+      this.modelId.includes('gemini-3') ||
+      this.modelId.includes('gemini-pro-3');
+    const hasTools = tools && tools.length > 0;
+    const shouldExcludeReasoning = isGemini3 && hasTools;
+
     const baseArgs = {
       // model id:
       model: this.modelId,
@@ -157,7 +165,7 @@ export class OpenRouterChatLanguageModel implements LanguageModelV3 {
 
       // OpenRouter specific settings:
       include_reasoning: this.settings.includeReasoning,
-      reasoning: this.settings.reasoning,
+      reasoning: shouldExcludeReasoning ? undefined : this.settings.reasoning,
       usage: this.settings.usage,
 
       // Web search settings:
