@@ -38,6 +38,7 @@ import {
 import { ReasoningDetailType } from '@/src/schemas/reasoning-details';
 import { openrouterFailedResponseHandler } from '../schemas/error-response';
 import { OpenRouterProviderMetadataSchema } from '../schemas/provider-metadata';
+import { cleanToolSchema } from '../utils/clean-tool-schema';
 import {
   createFinishReason,
   mapOpenRouterFinishReason,
@@ -185,7 +186,9 @@ export class OpenRouterChatLanguageModel implements LanguageModelV3 {
           function: {
             name: tool.name,
             description: tool.description,
-            parameters: tool.inputSchema,
+            parameters: cleanToolSchema(
+              tool.inputSchema as Record<string, unknown> | undefined,
+            ),
           },
         }));
 
